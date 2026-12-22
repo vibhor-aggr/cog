@@ -589,7 +589,18 @@ class FileStructureTests(TestCase):
                 cog.outl('goodbye')
             #]]]
             """
-        self.is_bad(infile2, "infile.txt(5): Unexpected '[[[cog'")
+        self.is_bad(
+            infile2,
+            "infile.txt(5): Unexpected '[[[cog'; expected '[[[end]]]' before a new block.",
+        )
+
+    def test_no_eoo_custom_markers(self):
+        cog = Cog()
+        cog.options.parse_args(["--markers", "{{ }} {{end}}"])
+        infile = "{{\ncog.outl('first')\n}}\n{{\ncog.outl('second')\n}}\n"
+        expected = "infile.txt(4): Unexpected '{{'; expected '{{end}}' before a new block."
+        with self.assertRaisesRegex(CogError, "^" + re.escape(expected) + "$"):
+            cog.process_string(infile, "infile.txt")
 
     def test_start_with_eoo(self):
         infile = """\

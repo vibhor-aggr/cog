@@ -308,7 +308,8 @@ class Cog(Redirectable):
                 while line and not self.is_end_output_line(line):
                     if self.is_begin_spec_line(line):
                         raise CogError(
-                            f"Unexpected {self.options.begin_spec!r}",
+                            f"Unexpected {self.options.begin_spec!r}; "
+                            f"expected {self.options.end_output!r} before a new block.",
                             file=file_name_in,
                             line=file_in.linenumber(),
                         )
